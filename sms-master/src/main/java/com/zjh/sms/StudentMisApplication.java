@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @SpringBootApplication
 @EnableTransactionManagement
-@MapperScan("com.zjh.student_mis.dao")
+@MapperScan("com.zjh.sms.dao")
 public class StudentMisApplication {
 
   public static void main(String[] args) {

@@ -44,6 +44,7 @@
             <if test="sex != null and sex != ''">#{sex},</if>
         </trim>
     </insert>
+
     <delete id="delete" parameterType="map">
         DELETE FROM
         teacher
@@ -54,6 +55,7 @@
             </foreach>
         </where>
     </delete>
+
     <update id="update" parameterType="com.zjh.sms.dto.User">
         UPDATE teacher
         <trim prefix="set" suffixOverrides=",">
@@ -89,8 +91,9 @@
             </if>
         </where>
     </update>
-    <select id="getTeacherList" resultMap="BaseUserMap" parameterType="int">
-        SELECT
+
+    <select id="getTeacherList" resultMap="BaseUserMap" parameterType="map">
+        SELECT DISTINCT
         a.*
         FROM
         teacher a
@@ -99,7 +102,7 @@
         ON a.username = b.username
         <where>
             <if test="condition.code != null and condition.code != ''">
-                a.username LIKE CONCAT('%',#{condition.code},'%') OR a.real_name LIKE CONCAT('%',#{condition.code},'%')
+                (a.username LIKE CONCAT('%',#{condition.code},'%') OR a.real_name LIKE CONCAT('%',#{condition.code},'%'))
             </if>
             <if test="condition.profession != null and condition.profession != ''">
                 AND b.profession = #{condition.profession}
@@ -108,9 +111,9 @@
                 AND b.grade = #{condition.grade}
             </if>
         </where>
-            GROUP BY a.username
-            ORDER BY a.id DESC
+        ORDER BY a.id DESC
     </select>
+
     <select id="getUserById" resultMap="BaseUserMap" parameterType="string">
         SELECT
         *
