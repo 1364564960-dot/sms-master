@@ -76,7 +76,7 @@ export default {
   components: {
     VmBaseTable
   },
-  data () {
+  data() {
     return {
       loading: false,
       courseArr: [],
@@ -99,7 +99,7 @@ export default {
       termArr: [{
         label: '上',
         value: 1
-      },{
+      }, {
         label: '下',
         value: 2
       }],
@@ -142,12 +142,12 @@ export default {
                 on: {
                   input(value) {
                     value = value.replace(/[^\d]/g, '') && value.slice(0, 5);
-                    params.row.scoreByUser = value>params.row.score?params.row.score:value;
+                    params.row.scoreByUser = value > params.row.score ? params.row.score : value;
                   },
                 }
               })
             } else {
-              let colorValue = params.row.scoreByUser>59?'':'red';
+              let colorValue = params.row.scoreByUser > 59 ? '' : 'red';
               let scoreValue = params.row.scoreByUser === null ? '未录入' : params.row.scoreByUser;
               return h('div', {style: {color: colorValue}}, scoreValue)
             }
@@ -157,8 +157,8 @@ export default {
           prop: 'creditsByUser',
           style: 'center',
           minWidth: '60',
-          render (h, params) {
-            let colorValue = params.row.creditsByUser==='0.00'?'red':'';
+          render(h, params) {
+            let colorValue = params.row.creditsByUser === '0.00' ? 'red' : '';
             let creditsValue = params.row.creditsByUser === null ? 0 : params.row.creditsByUser;
             return h('div', {style: {color: colorValue}}, creditsValue)
           }
@@ -167,8 +167,8 @@ export default {
           prop: 'pointByUser',
           style: 'center',
           minWidth: '60',
-          render (h, params) {
-            let colorValue = params.row.pointByUser==='0.00'?'red':'';
+          render(h, params) {
+            let colorValue = params.row.pointByUser === '0.00' ? 'red' : '';
             let pointValue = params.row.pointByUser === null ? 0 : params.row.pointByUser;
             return h('div', {style: {color: colorValue}}, pointValue)
           }
@@ -177,7 +177,7 @@ export default {
           prop: 'type',
           style: 'center',
           minWidth: '70',
-          render (h, params) {
+          render(h, params) {
             if (params.row.type === 1) {
               return h('div', {}, '必修')
             } else if (params.row.type === 2) {
@@ -198,7 +198,7 @@ export default {
           label: '操作',
           style: 'center',
           prop: 'id',
-          minWidth: '120',
+          minWidth: '160', // 修改：调整宽度防止按钮换行
           render: (h, params) => {
             let btns = [];
             if (this.showInput === params.row.no) {
@@ -209,6 +209,12 @@ export default {
               btns.push(this.getOpBtn(h, '编辑', 'primary', () => {
                 this.editMethod(params.row);
               }));
+              // 新增：判断是否为管理员，如果是则追加删除按钮
+              if (this.userInfo && this.userInfo.level === 0) {
+                btns.push(this.getOpBtn(h, '删除', 'danger', () => {
+                  this.deleteMethod(params.row);
+                }));
+              }
             }
             return h('div', btns)
           }
@@ -216,8 +222,8 @@ export default {
       ],
     }
   },
-  methods : {
-    getYear () {
+  methods: {
+    getYear() {
       let now = new Date().getFullYear();
       let old = parseInt(this.userInfo.admissionTime);
       for (let i = old; i < now; i++) {
@@ -243,10 +249,10 @@ export default {
       }
       this.getDefault();
     },
-    getDefault () {
+    getDefault() {
       // 获取学年和学期的初始值
       this.form.year = 2016;
-      let month = new Date().getMonth()+1;
+      let month = new Date().getMonth() + 1;
       // 修改处：1月也属于上学期（第一学期）的期末
       if (month >= 8 || month <= 1) {
         // 上学期
@@ -257,7 +263,7 @@ export default {
       }
       this.click(this.searchValue);
     },
-    cancel () {
+    cancel() {
       this.form = {
         profession: '',
         grade: '',
@@ -266,10 +272,10 @@ export default {
       };
       this.show = !this.show;
     },
-    change () {
+    change() {
       this.show = !this.show
     },
-    clickSure (data) {
+    clickSure(data) {
       this.searchValue.$offset = 0;
       // 跳转到第一页
       if (this.$refs['score_table'] !== undefined) {
@@ -277,18 +283,18 @@ export default {
       }
       this.click(data);
     },
-    clickAndClose () {
+    clickAndClose() {
       this.clickSure(this.searchValue);
       this.show = !this.show
     },
-    professionChange (data) {
+    professionChange(data) {
       this.form.grade = '';
       this.form.courseName = '';
       this.form.profession = data.profession;
       this.gradeArr = data.grade;
       this.courseArr = data.course;
     },
-    clickMethod (obj) {
+    clickMethod(obj) {
       this.axiosHelper.get(
         '/api/sms/score/getCourseList',
         {params: obj}).then(response => {
@@ -300,7 +306,7 @@ export default {
         }, error)
       })
     },
-    click (page) {
+    click(page) {
       let userInfo = JSON.parse(localStorage.userInfo);
       // 修改处：学生查询时，使用 userInfo.id 而不是 username，确保与数据库 student_id 匹配
       let obj = {
@@ -323,16 +329,38 @@ export default {
       this.click(this.searchValue)
     },
     editMethod(data) {
-      this.showInput = this.showInput === data.no ? '' : data.no ;
+      this.showInput = this.showInput === data.no ? '' : data.no;
       this.batch = false;
     },
-    batchMethod () {
+    // 新增：删除成绩的方法
+    deleteMethod(row) {
+      this.$confirm('此操作将永久删除该成绩记录, 是否继续?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        this.axiosHelper.delete('/api/sms/score/' + row.id).then(() => {
+          this.$message.success({
+            message: '删除成功'
+          });
+          // 删除成功后刷新列表
+          this.click(this.searchValue);
+        }).catch((error) => {
+          this.$message.error({
+            message: '删除失败'
+          }, error);
+        });
+      }).catch(() => {
+        // 用户取消删除
+      });
+    },
+    batchMethod() {
       this.batch = true;
     },
-    select (selection) {
+    select(selection) {
       this.selection = selection;
     },
-    addEntry () {
+    addEntry() {
       let flag = this.selection.every(data => {
         return data.scoreByUser !== null && data.scoreByUser !== ''
       });
@@ -364,7 +392,7 @@ export default {
         })
       }
     },
-    exportMethod () {
+    exportMethod() {
       let userInfo = JSON.parse(localStorage.userInfo);
       let obj = {
         profession: this.form.profession,
@@ -390,10 +418,10 @@ export default {
     //导出的方法
     exportExcel(list, userInfo) {
       require.ensure([], () => {
-        const { export_json_to_excel } = require('../../vendor/Export2Excel');
+        const {export_json_to_excel} = require('../../vendor/Export2Excel');
         const tHeader = [];
         const filterVal = [];
-        for(let data of this.dataColumns) {
+        for (let data of this.dataColumns) {
           if (data.label === "操作") {
             continue;
           }
@@ -408,7 +436,7 @@ export default {
     formatJson(filterVal, jsonData) {
       return jsonData.map(v => filterVal.map(j => v[j]))
     },
-    getProfessionByAdmin () {
+    getProfessionByAdmin() {
       this.axiosHelper.get(
         '/api/sms/teacher/course/getProfessionInfoByAdmin').then(response => {
         this.classArr = response.data;
@@ -418,7 +446,7 @@ export default {
         }, error)
       })
     },
-    getProfessionByTeacher () {
+    getProfessionByTeacher() {
       this.axiosHelper.get(
         '/api/sms/teacher/course/getProfessionInfoByTeacher/' + this.userInfo.id
       ).then(response => {
@@ -430,7 +458,7 @@ export default {
       })
     },
   },
-  mounted () {
+  mounted() {
     this.table = this.$refs['score_table'];
     if (this.userInfo.level !== 0) {
       if (this.userInfo.level === 2) {
@@ -442,7 +470,7 @@ export default {
     }
     this.click(this.searchValue);
   },
-  created () {
+  created() {
     this.userInfo = JSON.parse(localStorage.userInfo);
     if (this.userInfo.level === 0) {
       this.getProfessionByAdmin();

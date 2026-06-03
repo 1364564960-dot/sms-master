@@ -14,9 +14,10 @@
         <i class="el-icon-s-grid"></i> &#12288课程表
       </el-menu-item>
 
-      <el-menu-item index="score" :class="{active: $route.name === '成绩查询'}">
+      <el-menu-item index="score" :class="{active: $route.name === '成绩查询' || $route.name === '成绩管理'}">
         <i class="el-icon-s-unfold"></i>
-        <span slot="title">&#12288成绩查询</span>
+        <span slot="title" v-if="level === 0">&#12288成绩管理</span>
+        <span slot="title" v-else>&#12288成绩查询</span>
       </el-menu-item>
 
       <el-menu-item index="analysis" :class="{active: $route.name === '成绩详情'}">

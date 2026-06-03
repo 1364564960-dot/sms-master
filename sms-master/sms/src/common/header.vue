@@ -2,13 +2,13 @@
   <div style="color: white" >
     <img src="../assets/header.png" alt="" width="40" height="40" style="margin: 10px 90px 10px 50px;float: left" />
     <i class="el-icon-menu collapse" @click="clickCollapse" style="margin-right: 20px;float: left"></i>
-    <div class="misName">学生成绩管理系统</div>
+    <div class="misName">教务管理系统</div>
     <el-switch v-model="silent"
                v-if="userInfo.level === 0"
                @change="switchChange"
                :active-color="'#67c23a'"
                :inactive-color="'#ccc'"
-               inactive-text="默哀模式"
+               inactive-text="纸质护眼模式"
                style="margin: 20px 0 20px 480px;color: white"></el-switch>
     <div style="float: right; margin-right: 16px">
       <!--日期-->

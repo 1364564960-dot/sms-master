@@ -13,7 +13,7 @@
           <!--内容区-->
           <router-view />
           <div class="copyright">
-            Copyright @2020 庄江辉
+            Copyright @2026 万家伟
           </div>
         </el-main>
       </el-container>
@@ -87,7 +87,7 @@ export default {
 <style scoped>
   .headColor {
     height: 70px;
-    background-color: #5a8bff;
+    background-color: #0066cc;
     padding: 0;
     margin: 0;
   }
