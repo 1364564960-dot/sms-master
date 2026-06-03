@@ -9,7 +9,7 @@
 		<version>2.2.0.RELEASE</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.zjh.student_mis</groupId>
+	<groupId>com.wjw.student_mis</groupId>
 	<artifactId>student_mis</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>student_mis</name>
